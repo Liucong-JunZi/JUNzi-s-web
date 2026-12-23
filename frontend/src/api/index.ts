@@ -156,6 +156,7 @@ export const postsAPI = {
     page?: number;
     limit?: number;
     tag?: string;
+    category_id?: string;
     search?: string;
   }): Promise<{ posts: Post[]; total: number; page: number; limit: number }> => {
     // Map frontend params to backend expected params
@@ -163,6 +164,7 @@ export const postsAPI = {
       page: params?.page,
       page_size: params?.limit,  // Backend expects page_size instead of limit
       tag: params?.tag,
+      category_id: params?.category_id,
       search: params?.search,
     };
     const response = await api.get('/posts', { params: mappedParams });
@@ -375,6 +377,13 @@ export const resumeAPI = {
 };
 
 // Tags API
+export const categoriesAPI = {
+  getAll: async (): Promise<Array<{ id: number; name: string; slug: string; posts?: Post[] }>> => {
+    const response = await api.get('/categories');
+    return response.data.categories || response.data;
+  },
+};
+
 export const tagsAPI = {
   getAll: async (): Promise<Tag[]> => {
     const response = await api.get('/tags');

@@ -1,7 +1,9 @@
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import '../i18n';
 import { Mail } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { categoriesAPI } from '../api';
 
 // Custom social icons as SVG components
 function GithubIcon({ className }: { className?: string }) {
@@ -39,6 +41,22 @@ function HuggingfaceIcon({ className }: { className?: string }) {
 export function Footer() {
   const { t } = useTranslation();
   const currentYear = new Date().getFullYear();
+  const [categories, setCategories] = useState<Array<{ id: number; name: string; slug: string }>>([]);
+
+  useEffect(() => {
+    let active = true;
+    categoriesAPI.getAll()
+      .then((list) => {
+        if (!active || !Array.isArray(list)) return;
+        setCategories(list.filter((cat) => (cat.posts?.length ?? 0) > 0));
+      })
+      .catch(() => {
+        // Keep footer quiet if categories fail to load
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   return (
     <footer className="border-t bg-background">
@@ -90,26 +108,21 @@ export function Footer() {
           <div className="space-y-4">
             <h3 className="font-semibold">{t('footer.categories')}</h3>
             <ul className="space-y-2 text-sm">
-              <li>
-                <Link to="/blog?tag=technology" className="text-muted-foreground hover:text-primary">
-                  {t('footer.technology')}
-                </Link>
-              </li>
-              <li>
-                <Link to="/blog?tag=programming" className="text-muted-foreground hover:text-primary">
-                  {t('footer.programming')}
-                </Link>
-              </li>
-              <li>
-                <Link to="/blog?tag=design" className="text-muted-foreground hover:text-primary">
-                  {t('footer.design')}
-                </Link>
-              </li>
-              <li>
-                <Link to="/blog?tag=life" className="text-muted-foreground hover:text-primary">
-                  {t('footer.life')}
-                </Link>
-              </li>
+              {categories.length > 0 ? (
+                categories.map((cat) => (
+                  <li key={cat.id}>
+                    <Link to={`/blog?category_id=${cat.id}`} className="text-muted-foreground hover:text-primary">
+                      {cat.name}
+                    </Link>
+                  </li>
+                ))
+              ) : (
+                <li>
+                  <Link to="/blog" className="text-muted-foreground hover:text-primary">
+                    {t('nav.blog')}
+                  </Link>
+                </li>
+              )}
             </ul>
           </div>
 

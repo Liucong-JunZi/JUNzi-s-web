@@ -28,14 +28,16 @@ export function Blog() {
   const limit = 10;
 
   const tag = searchParams.get('tag') || undefined;
+  const categoryId = searchParams.get('category_id') || undefined;
 
   const fetchPosts = useCallback(async () => {
-    if (!seeded || page !== 1 || submittedSearch) setLoading(true);
+    if (!seeded || page !== 1 || submittedSearch || tag || categoryId) setLoading(true);
     try {
       const response = await postsAPI.getAll({
         page,
         limit,
         tag,
+        category_id: categoryId,
         search: submittedSearch || undefined,
       });
       setPosts(response.posts);
@@ -45,7 +47,7 @@ export function Blog() {
     } finally {
       setLoading(false);
     }
-  }, [page, submittedSearch, tag, seeded]);
+  }, [page, submittedSearch, tag, categoryId, seeded]);
 
   useEffect(() => {
     fetchPosts();
@@ -96,16 +98,17 @@ export function Blog() {
           </div>
           <Button type="submit" data-testid="blog-search-btn">{t('blog.searchBtn')}</Button>
         </form>
-        {tag && (
+        {(tag || categoryId) && (
           <Button
             variant="outline"
             onClick={() => {
               setSearchParams({});
               setSearchQuery('');
+              setPage(1);
             }}
             data-testid="clear-filter-btn"
           >
-            {t('blog.clearFilter')}: {tag}
+            {t('blog.clearFilter')}{tag ? `: ${tag}` : ''}
           </Button>
         )}
       </div>
