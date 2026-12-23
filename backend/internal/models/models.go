@@ -99,7 +99,7 @@ type Comment struct {
 	User      User           `json:"author" gorm:"foreignKey:UserID"`
 	ParentID  *uint          `json:"parent_id"`
 	Replies   []Comment      `json:"replies" gorm:"foreignKey:ParentID"`
-	Status    string         `json:"status" gorm:"default:pending"` // pending, approved, rejected
+	Status    string         `json:"status" gorm:"default:approved"` // pending, approved, rejected
 	CreatedAt time.Time      `json:"created_at"`
 	UpdatedAt time.Time      `json:"updated_at"`
 	DeletedAt gorm.DeletedAt `json:"-" gorm:"index"`

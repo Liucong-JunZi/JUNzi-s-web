@@ -88,7 +88,7 @@ func (cc *CommentController) CreateComment(c *gin.Context) {
 		Content: req.Content,
 		PostID:  &req.PostID,
 		UserID:  userID.(uint),
-		Status:  "pending", // Comments need approval
+		Status:  "approved",
 	}
 
 	if req.ParentID != nil {

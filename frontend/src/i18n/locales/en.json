@@ -75,6 +75,7 @@
     "loadMore": "Load More",
     "loadMoreComments": "Load More",
     "commentSubmitted": "Comment submitted",
+    "commentPublished": "Your comment is now visible",
     "commentPending": "Pending review",
     "loginRequiredToast": "Login first",
     "error": "Something went wrong",

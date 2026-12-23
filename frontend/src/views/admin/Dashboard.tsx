@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import '../../i18n';
 import { useAuthStore } from '../../store/authStore';
-import { postsAPI, projectsAPI } from '../../api';
+import { postsAPI, projectsAPI, commentsAPI } from '../../api';
 import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/card';
 import { Button } from '../../components/ui/button';
 import { FileText, Briefcase, MessageCircle, File } from 'lucide-react';
@@ -31,15 +31,16 @@ export function AdminDashboard() {
   const fetchStats = async () => {
     setLoading(true);
     try {
-      const [postsRes, projectsRes] = await Promise.all([
+      const [postsRes, projectsRes, commentsRes] = await Promise.all([
         postsAPI.adminListPosts({ limit: 1 }),
         projectsAPI.adminListProjects({ limit: 1 }),
+        commentsAPI.getAll({ page_size: 1 }),
       ]);
 
       setStats({
         postsCount: postsRes.total,
         projectsCount: projectsRes.total,
-        commentsCount: 0, // Would need a separate endpoint
+        commentsCount: commentsRes.total,
       });
     } catch (error) {
       console.error('Failed to fetch stats:', error);

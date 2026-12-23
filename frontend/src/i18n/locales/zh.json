@@ -75,6 +75,7 @@
     "loadMore": "加载更多",
     "loadMoreComments": "加载更多",
     "commentSubmitted": "评论已提交",
+    "commentPublished": "评论已发布",
     "commentPending": "等待审核",
     "loginRequiredToast": "先登录哦",
     "error": "出错了",

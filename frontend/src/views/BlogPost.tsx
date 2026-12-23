@@ -131,7 +131,7 @@ export function BlogPost() {
       fetchComments();
       toast({
         title: t('blogPost.commentSubmitted'),
-        description: t('blogPost.commentPending'),
+        description: t('blogPost.commentPublished'),
       });
     } catch {
       toast({
