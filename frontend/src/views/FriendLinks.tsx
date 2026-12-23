@@ -8,7 +8,7 @@ import { friendLinks, isSafeFriendUrl } from '../data/friendLinks';
 
 export function FriendLinks() {
   const { t } = useTranslation();
-  usePageMeta({ title: t('friendLinks.title'), canonical: 'https://junziliucong.online/friends' });
+  usePageMeta({ title: t('friends.title'), canonical: 'https://junziliucong.online/friends' });
   const links = friendLinks.filter((link) => isSafeFriendUrl(link.url));
 
   return (
