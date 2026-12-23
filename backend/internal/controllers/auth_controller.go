@@ -421,7 +421,7 @@ func (ac *AuthController) Register(c *gin.Context) {
 	}
 
 	var existing models.User
-	err := database.DB.Where("LOWER(username) = ?", strings.ToLower(username)).First(&existing).Error
+	err := database.DB.Where("LOWER(username) = ? OR LOWER(email) = ?", strings.ToLower(username), strings.ToLower(username)).First(&existing).Error
 	if err == nil {
 		c.JSON(http.StatusConflict, gin.H{"error": "Username is already taken"})
 		return
@@ -466,8 +466,9 @@ func (ac *AuthController) Login(c *gin.Context) {
 	}
 
 	username := strings.TrimSpace(req.Username)
+	lower := strings.ToLower(username)
 	var user models.User
-	if err := database.DB.Where("LOWER(username) = ? AND password_hash IS NOT NULL AND password_hash <> ''", strings.ToLower(username)).First(&user).Error; err != nil {
+	if err := database.DB.Where("(LOWER(username) = ? OR LOWER(email) = ?) AND password_hash IS NOT NULL AND password_hash <> ''", lower, lower).First(&user).Error; err != nil {
 		audit.Log("login_failed", fmt.Sprintf("password login failed username=%s", username), c)
 		c.JSON(http.StatusUnauthorized, gin.H{"error": "Invalid username or password"})
 		return
