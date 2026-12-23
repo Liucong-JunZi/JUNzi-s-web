@@ -25,6 +25,7 @@ import (
 	"github.com/liucong/personal-website/internal/database"
 	"github.com/liucong/personal-website/internal/models"
 	"github.com/redis/go-redis/v9"
+	"golang.org/x/crypto/bcrypt"
 	"golang.org/x/oauth2"
 	"golang.org/x/oauth2/github"
 	"gorm.io/gorm"
@@ -294,13 +295,14 @@ func (ac *AuthController) GitHubCallback(c *gin.Context) {
 	}
 
 	// Check if user exists
+	ghID := fmt.Sprintf("%d", ghUser.ID)
 	var user models.User
-	result := database.DB.Where("github_id = ?", fmt.Sprintf("%d", ghUser.ID)).First(&user)
+	result := database.DB.Where("github_id = ?", ghID).First(&user)
 
 	if result.Error == gorm.ErrRecordNotFound {
 		// Create new user
 		user = models.User{
-			GitHubID:  fmt.Sprintf("%d", ghUser.ID),
+			GitHubID:  &ghID,
 			Username:  ghUser.Login,
 			Email:     ghUser.Email,
 			AvatarURL: ghUser.AvatarURL,
@@ -316,9 +318,35 @@ func (ac *AuthController) GitHubCallback(c *gin.Context) {
 		return
 	}
 
+	if _, err := ac.issueAuthCookies(c, &user); err != nil {
+		fail("failed to generate auth tokens")
+		return
+	}
+
+	audit.Log("login_success", fmt.Sprintf("user_id=%d github_login=%s", user.ID, ghUser.Login), c)
+
+	// Redirect to frontend
+	frontendURL := strings.TrimRight(ac.frontendURL, "/")
+	c.Redirect(http.StatusSeeOther, frontendURL+"/auth/callback")
+}
+
+func publicUserResponse(user *models.User) gin.H {
+	return gin.H{
+		"id":         user.ID,
+		"username":   user.Username,
+		"email":      user.Email,
+		"avatar_url": user.AvatarURL,
+		"bio":        user.Bio,
+		"role":       user.Role,
+		"created_at": user.CreatedAt,
+		"updated_at": user.UpdatedAt,
+	}
+}
+
+func (ac *AuthController) issueAuthCookies(c *gin.Context, user *models.User) (string, error) {
 	now := time.Now()
 
-	// Generate access token (1 hour expiration)
+	// Access token (1 hour)
 	accessToken := jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.MapClaims{
 		"sub":  user.ID,
 		"role": user.Role,
@@ -326,46 +354,139 @@ func (ac *AuthController) GitHubCallback(c *gin.Context) {
 		"exp":  now.Add(time.Hour).Unix(),
 		"iat":  now.Unix(),
 	})
-
 	accessTokenString, err := accessToken.SignedString([]byte(ac.cfg.JWT.Secret))
 	if err != nil {
-		fail("failed to generate access token")
-		return
+		return "", err
 	}
 
-	// Generate refresh token (7 days expiration) with unique ID for revocation
-	refreshJTI := uuid.New().String()
+	// Refresh token (7 days) with unique ID for revocation
 	refreshToken := jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.MapClaims{
 		"sub":  user.ID,
 		"type": "refresh",
-		"jti":  refreshJTI,
+		"jti":  uuid.New().String(),
 		"exp":  now.Add(time.Hour * 24 * 7).Unix(),
 		"iat":  now.Unix(),
 	})
-
 	refreshTokenString, err := refreshToken.SignedString([]byte(ac.cfg.JWT.Secret))
 	if err != nil {
-		fail("failed to generate refresh token")
-		return
+		return "", err
 	}
 
-	// Set tokens as HttpOnly cookies with SameSite=Lax
-	setCookie(c, "access_token", accessTokenString, 3600, true)     // 1 hour
-	setCookie(c, "refresh_token", refreshTokenString, 604800, true) // 7 days
-
-	// Generate CSRF token for double-submit cookie pattern
 	csrfToken, err := generateCSRFToken()
 	if err != nil {
-		fail("failed to generate CSRF token")
+		return "", err
+	}
+
+	setCookie(c, "access_token", accessTokenString, 3600, true)
+	setCookie(c, "refresh_token", refreshTokenString, 604800, true)
+	setCookie(c, "csrf_token", csrfToken, 3600, false)
+	return csrfToken, nil
+}
+
+type CredentialsRequest struct {
+	Username string `json:"username" binding:"required"`
+	Password string `json:"password" binding:"required"`
+}
+
+func validateCredentials(username, password string) (string, string) {
+	u := strings.TrimSpace(username)
+	runeCount := len([]rune(u))
+	if runeCount < 2 || runeCount > 32 {
+		return "", "Username must be 2–32 characters"
+	}
+	if strings.ContainsAny(u, " \t\r\n") {
+		return "", "Username cannot contain whitespace"
+	}
+	if len(password) < 6 {
+		return "", "Password must be at least 6 characters"
+	}
+	if len(password) > 72 {
+		return "", "Password must be at most 72 bytes"
+	}
+	return u, ""
+}
+
+// Register creates a local username+password user with minimal fields and logs them in.
+func (ac *AuthController) Register(c *gin.Context) {
+	var req CredentialsRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Username and password are required"})
 		return
 	}
-	setCookie(c, "csrf_token", csrfToken, 3600, false) // not HttpOnly so JS can read it
 
-	audit.Log("login_success", fmt.Sprintf("user_id=%d github_login=%s", user.ID, ghUser.Login), c)
+	username, validationErr := validateCredentials(req.Username, req.Password)
+	if validationErr != "" {
+		c.JSON(http.StatusBadRequest, gin.H{"error": validationErr})
+		return
+	}
 
-	// Redirect to frontend
-	frontendURL := strings.TrimRight(ac.frontendURL, "/")
-	c.Redirect(http.StatusSeeOther, frontendURL+"/auth/callback")
+	var existing models.User
+	err := database.DB.Where("LOWER(username) = ?", strings.ToLower(username)).First(&existing).Error
+	if err == nil {
+		c.JSON(http.StatusConflict, gin.H{"error": "Username is already taken"})
+		return
+	}
+	if err != gorm.ErrRecordNotFound {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Database error"})
+		return
+	}
+
+	hash, err := bcrypt.GenerateFromPassword([]byte(req.Password), bcrypt.DefaultCost)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to hash password"})
+		return
+	}
+
+	user := models.User{
+		Username:     username,
+		PasswordHash: string(hash),
+		Role:         "user",
+	}
+	if err := database.DB.Create(&user).Error; err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to create user"})
+		return
+	}
+
+	csrfToken, err := ac.issueAuthCookies(c, &user)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to generate auth tokens"})
+		return
+	}
+
+	audit.Log("register_success", fmt.Sprintf("user_id=%d username=%s", user.ID, user.Username), c)
+	c.JSON(http.StatusCreated, gin.H{"user": publicUserResponse(&user), "csrf_token": csrfToken})
+}
+
+// Login authenticates a local username+password user.
+func (ac *AuthController) Login(c *gin.Context) {
+	var req CredentialsRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Username and password are required"})
+		return
+	}
+
+	username := strings.TrimSpace(req.Username)
+	var user models.User
+	if err := database.DB.Where("LOWER(username) = ? AND password_hash IS NOT NULL AND password_hash <> ''", strings.ToLower(username)).First(&user).Error; err != nil {
+		audit.Log("login_failed", fmt.Sprintf("password login failed username=%s", username), c)
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "Invalid username or password"})
+		return
+	}
+
+	if err := bcrypt.CompareHashAndPassword([]byte(user.PasswordHash), []byte(req.Password)); err != nil {
+		audit.Log("login_failed", fmt.Sprintf("password login mismatch user_id=%d", user.ID), c)
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "Invalid username or password"})
+		return
+	}
+
+	csrfToken, err := ac.issueAuthCookies(c, &user)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to generate auth tokens"})
+		return
+	}
+
+	audit.Log("login_success", fmt.Sprintf("user_id=%d username=%s method=password", user.ID, user.Username), c)
+	c.JSON(http.StatusOK, gin.H{"user": publicUserResponse(&user), "csrf_token": csrfToken})
 }
 
 // GetCurrentUser returns current user info

@@ -116,6 +116,16 @@ export const authAPI = {
     window.location.href = `${API_BASE_URL}/auth/github`;
   },
 
+  loginWithPassword: async (username: string, password: string): Promise<User> => {
+    const response = await api.post('/auth/login', { username, password }, { _skipAuthRedirect: true } as Record<string, unknown>);
+    return response.data.user;
+  },
+
+  register: async (username: string, password: string): Promise<User> => {
+    const response = await api.post('/auth/register', { username, password }, { _skipAuthRedirect: true } as Record<string, unknown>);
+    return response.data.user;
+  },
+
   logout: async (): Promise<void> => {
     await api.post('/auth/logout');
   },

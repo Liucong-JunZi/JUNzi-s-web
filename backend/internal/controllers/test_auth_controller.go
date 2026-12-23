@@ -66,7 +66,7 @@ func TestLoginHandler(cfg *config.Config) gin.HandlerFunc {
 
 		if result.Error == gorm.ErrRecordNotFound {
 			user = models.User{
-				GitHubID: githubID,
+				GitHubID: &githubID,
 				Username: username,
 				Email:    email,
 				Role:     req.Role,

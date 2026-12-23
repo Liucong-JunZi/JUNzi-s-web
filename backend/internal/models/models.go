@@ -8,9 +8,10 @@ import (
 
 type User struct {
 	ID            uint           `json:"id" gorm:"primaryKey"`
-	GitHubID      string         `json:"github_id" gorm:"column:github_id;type:varchar(255);uniqueIndex"`
+	GitHubID      *string        `json:"github_id" gorm:"column:github_id;type:varchar(255);uniqueIndex"`
 	Username      string         `json:"username"`
 	Email         string         `json:"email"`
+	PasswordHash  string         `json:"-" gorm:"column:password_hash;type:varchar(255)"`
 	AvatarURL     string         `json:"avatar_url" gorm:"column:avatar_url"`
 	Bio           string         `json:"bio"`
 	Role          string         `json:"role" gorm:"default:user"` // admin, user

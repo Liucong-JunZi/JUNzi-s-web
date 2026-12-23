@@ -126,6 +126,8 @@ func Setup(cfg *config.Config) *gin.Engine {
 		{
 			auth.GET("/github", authController.GitHubRedirect)
 			auth.GET("/github/callback", authController.GitHubCallback)
+			auth.POST("/register", middleware.OriginRefererCheck(), authController.Register)
+			auth.POST("/login", middleware.OriginRefererCheck(), authController.Login)
 			auth.POST("/logout", middleware.CSRFProtection(), authController.Logout)
 			// /refresh uses Origin/Referer check instead of double-submit CSRF —
 			// the csrf_token cookie expires alongside the access_token so the
