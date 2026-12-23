@@ -6,6 +6,7 @@ import { postsAPI, commentsAPI } from '../api';
 import type { Post, Comment as CommentType } from '../types';
 import { ssrValue } from '../ssr/data';
 import { SafeMarkdown } from '../components/SafeMarkdown';
+import { CoverImage } from '../components/CoverImage';
 import { Badge } from '../components/ui/badge';
 import { Button } from '../components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
@@ -207,10 +208,10 @@ export function BlogPost() {
 
         {/* Cover Image */}
         {post.cover_image && (
-          <img
+          <CoverImage
             src={post.cover_image}
             alt={post.title}
-            className="w-full h-[400px] object-cover rounded-lg mb-8"
+            className="w-full aspect-[16/10] max-h-[520px] rounded-lg mb-8"
           />
         )}
 

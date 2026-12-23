@@ -7,6 +7,7 @@ import '../i18n';
 import { postsAPI } from '../api';
 import type { Post } from '../types';
 import { ssrValue } from '../ssr/data';
+import { CoverImage } from '../components/CoverImage';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card';
 import { Badge } from '../components/ui/badge';
 import { Input } from '../components/ui/input';
@@ -122,10 +123,10 @@ export function Blog() {
             <Link key={post.id} to={`/blog/${post.slug}`} data-testid="post-card">
               <Card className="h-full hover:shadow-lg transition-shadow cursor-pointer">
                 {post.cover_image && (
-                  <img
+                  <CoverImage
                     src={post.cover_image}
                     alt={post.title}
-                    className="w-full h-48 object-cover rounded-t-lg"
+                    className="w-full aspect-[16/10] rounded-t-lg"
                   />
                 )}
                 <CardHeader>

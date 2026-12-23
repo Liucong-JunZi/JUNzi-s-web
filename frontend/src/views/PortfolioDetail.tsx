@@ -7,6 +7,7 @@ import '../i18n';
 import { projectsAPI } from '../api';
 import type { Project } from '../types';
 import { ssrValue } from '../ssr/data';
+import { CoverImage } from '../components/CoverImage';
 import { Badge } from '../components/ui/badge';
 import { Button } from '../components/ui/button';
 import { ExternalLink, ArrowLeft, Calendar } from 'lucide-react';
@@ -176,10 +177,10 @@ export function PortfolioDetail() {
 
         {/* Cover Image */}
         {getCoverImage(project) && (
-          <img
+          <CoverImage
             src={getCoverImage(project)!}
             alt={project.title}
-            className="w-full h-[400px] object-cover rounded-lg mb-8"
+            className="w-full aspect-[16/10] max-h-[520px] rounded-lg mb-8"
           />
         )}
       </article>

@@ -6,6 +6,7 @@ import '../i18n';
 import { projectsAPI } from '../api';
 import type { Project } from '../types';
 import { ssrValue } from '../ssr/data';
+import { CoverImage } from '../components/CoverImage';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card';
 import { Badge } from '../components/ui/badge';
 import { Button } from '../components/ui/button';
@@ -99,10 +100,10 @@ export function Portfolio() {
           {projects.map((project) => (
             <Card key={project.id} className="flex flex-col hover:shadow-lg transition-shadow" data-testid="project-card">
               {getCoverImage(project) && (
-                <img
+                <CoverImage
                   src={getCoverImage(project)!}
                   alt={project.title}
-                  className="w-full h-48 object-cover rounded-t-lg"
+                  className="w-full aspect-[16/10] rounded-t-lg"
                 />
               )}
               <CardHeader>
