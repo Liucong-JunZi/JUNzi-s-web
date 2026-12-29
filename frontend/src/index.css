@@ -1,12 +1,14 @@
 /* Self-hosted Noto Serif SC (OFL): broad Chinese coverage for titles. */
 @import url('/fonts/noto-serif-sc/font.css');
+@import './fonts/subsets.css';
+/* Math must also be styled in server HTML before the JS chunk loads. */
+@import 'katex/dist/katex.min.css';
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* Self-hosted OFL fonts. Latin is handled by Great Vibes; Chinese falls
-   through to LXGW WenKai. Body text and controls stay in system fonts. */
+/* Latin headings use Great Vibes. Chinese headings and body copy use separate faces. */
 @font-face {
   font-family: 'Great Vibes';
   src: url('/fonts/great-vibes-latin-400-normal.woff2') format('woff2');
@@ -14,15 +16,6 @@
   font-weight: 400;
   font-display: swap;
   unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
-}
-
-@font-face {
-  font-family: 'LXGW WenKai';
-  src: url('/fonts/lxgw-wenkai-500-normal.woff2') format('woff2');
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  unicode-range: U+3000-303F,U+3400-9FFF,U+F900-FAFF,U+FF00-FFEF;
 }
 
 @layer base {
@@ -96,7 +89,7 @@
 [data-display-headings] h1,
 [data-display-headings] h2,
 .display-title {
-  font-family: 'Great Vibes', 'Noto Serif SC', 'LXGW WenKai', 'Songti SC', 'SimSun', serif;
+  font-family: 'Great Vibes', 'Noto Serif SC Home', 'Noto Serif SC', 'LXGW WenKai', 'Songti SC', 'SimSun', serif;
   font-weight: 400;
   font-synthesis: none;
   line-height: 1.5;

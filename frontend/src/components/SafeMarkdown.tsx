@@ -18,7 +18,6 @@ import rehypeKatex from 'rehype-katex';
 import { visit } from 'unist-util-visit';
 import type { Root } from 'hast';
 import type { Root as MarkdownRoot } from 'mdast';
-import 'katex/dist/katex.min.css';
 
 interface SafeMarkdownProps {
   content: string;

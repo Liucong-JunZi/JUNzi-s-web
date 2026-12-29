@@ -6,10 +6,10 @@ import '../i18n';
 import { resumeAPI } from '../api';
 import type { ResumeItem } from '../types';
 import { ssrValue } from '../ssr/data';
-import { SafeMarkdown } from '../components/SafeMarkdown';
 import { Button } from '../components/ui/button';
 import { Badge } from '../components/ui/badge';
 import { Download, Briefcase, GraduationCap, FolderKanban, MapPin } from 'lucide-react';
+import { Markdown } from '../components/Markdown';
 
 export function Resume() {
   const { t } = useTranslation();
@@ -167,7 +167,7 @@ export function Resume() {
 
                       {item.description && (
                         <div className="prose prose-neutral dark:prose-invert max-w-none text-sm">
-                          <SafeMarkdown content={item.description} />
+                          <Markdown content={item.description} />
                         </div>
                       )}
                     </div>

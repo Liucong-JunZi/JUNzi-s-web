@@ -6,7 +6,6 @@ import '../i18n';
 import { postsAPI, commentsAPI } from '../api';
 import type { Post, Comment as CommentType } from '../types';
 import { ssrValue } from '../ssr/data';
-import { SafeMarkdown } from '../components/SafeMarkdown';
 import { CoverImage } from '../components/CoverImage';
 import { Badge } from '../components/ui/badge';
 import { Button } from '../components/ui/button';
@@ -17,6 +16,7 @@ import { useAuthStore } from '../store/authStore';
 import { useToast } from '../hooks/use-toast';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { formatDay } from '../lib/date';
+import { Markdown } from '../components/Markdown';
 
 export function BlogPost() {
   const { t } = useTranslation();
@@ -218,7 +218,7 @@ export function BlogPost() {
 
         {/* Post Content */}
         <div className="prose prose-neutral dark:prose-invert max-w-none mb-8">
-          <SafeMarkdown content={post.content} />
+          <Markdown content={post.content} />
         </div>
 
         {/* Actions */}

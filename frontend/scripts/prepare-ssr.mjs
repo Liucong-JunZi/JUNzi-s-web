@@ -1,11 +1,10 @@
-// Keep only the server bundle plus the HTTP server; the SSR output directory
-// otherwise inherits copies of public/ assets that are served by Nginx.
+// Keep the server entry and its lazy chunks. Nginx serves the client assets.
 import { readdir, rm, copyFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 const out = join(process.cwd(), 'dist-ssr');
 for (const entry of await readdir(out)) {
-  if (entry === 'entry-server.js') continue;
+  if (entry === 'entry-server.js' || entry === 'assets') continue;
   await rm(join(out, entry), { recursive: true, force: true });
 }
 await copyFile(join(process.cwd(), 'ssr', 'server.mjs'), join(out, 'server.mjs'));

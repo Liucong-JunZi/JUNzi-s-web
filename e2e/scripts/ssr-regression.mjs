@@ -11,7 +11,7 @@ const root = fileURLToPath(new URL('../../', import.meta.url)).replace(/\/$/, ''
 const results = {};
 const calls = [];
 const posts = [
-  {id: 1, slug: 'alpha', title: 'Alpha fixture', summary: 'Alpha summary', content: 'Alpha body', tags: [{id:1, name:'test', slug:'test'}], created_at:'2026-10-31T18:00:00Z', like_count:0, view_count:1},
+  {id: 1, slug: 'alpha', title: 'Alpha fixture', summary: 'Alpha summary', content: 'Alpha body $x^2$', tags: [{id:1, name:'test', slug:'test'}], created_at:'2026-10-31T18:00:00Z', like_count:0, view_count:1},
   {id: 2, slug: 'beta', title: 'Beta fixture', summary: 'Beta summary', content: 'Beta body', tags: [], created_at:'2026-10-31T18:00:00Z', like_count:0, view_count:1},
   {id: 3, slug: 'dollar', title: 'Dollar fixture', summary: 'Dollar summary', content: 'Literal dollar ampersand: $&', tags: [], created_at:'2026-10-31T18:00:00Z', like_count:0, view_count:1}
 ];
@@ -73,12 +73,22 @@ try{
   }));
   assert.ok(portrait.width > 0 && portrait.url.startsWith(base + '/assets/portrait-') && portrait.url.endsWith('.webp'));
   assert.equal(portrait.alt, '');
+  await staticHome.goto(base + '/blog/alpha');
+  assert.ok(await staticHome.locator('article .katex-html').isVisible(), 'SSR math must render without scripts');
   await staticHome.close();
   const fresh=await context.newPage();
+  const homeRequests = [];
+  fresh.on('request', request => homeRequests.push(new URL(request.url()).pathname));
   await fresh.goto(base+'/');await fresh.waitForTimeout(200);
   assert.equal(await fresh.locator('html').getAttribute('lang'), 'en');
   assert.ok((await fresh.locator('html').getAttribute('class')).includes('dark'));
   assert.equal(await fresh.locator('.home-portrait img').evaluate(img => img.currentSrc), portrait.url);
+  await fresh.getByTestId('language-toggle-btn').click();
+  await fresh.locator('html[lang="zh"]').waitFor();
+  await fresh.evaluate(() => document.fonts.ready);
+  assert.ok(homeRequests.some(path => path.includes('/wenkai-home-')));
+  assert.ok(!homeRequests.some(path => /lxgw-wenkai-500-normal|SafeMarkdown-|noto-serif-sc-\d+/.test(path)),
+    'Home must use font subsets and avoid loading the Markdown renderer');
   await fresh.close();
   await context.clearCookies();
   const page=await context.newPage();const pageErrors=[];page.on('pageerror',e=>pageErrors.push(e.message));
