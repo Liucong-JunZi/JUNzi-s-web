@@ -6,7 +6,6 @@ import { MotionLink as Link } from '../components/MotionLink';
 import { Button } from '../components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card';
 import { FileText, Briefcase, User } from 'lucide-react';
-import portrait from '../assets/half-face.svg';
 
 export function Home() {
   const { t } = useTranslation();
@@ -41,8 +40,8 @@ export function Home() {
     <div ref={home} className="container mx-auto px-4 pb-12" data-display-headings>
       <section className="home-hero">
         <picture className="home-portrait">
-          <source media="(prefers-reduced-motion: reduce)" srcSet={`${portrait}#still`} />
-          <img src={portrait} width="800" height="680" alt="" />
+          <source media="(prefers-reduced-motion: reduce)" srcSet="/hero-generated.svg#still" />
+          <img src="/hero-generated.svg" width="800" height="680" alt="" />
         </picture>
         <h1 className="home-hero-title">
           {t('home.welcome')}
