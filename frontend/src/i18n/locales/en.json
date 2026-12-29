@@ -18,7 +18,7 @@
   },
   "home": {
     "welcome": "Hi, I'm Liu Cong",
-    "heroDescription": "Born in 2004 in Guannan, Jiangsu. Studying Information & Computing Science at Shandong University (Weihai). Started coding in 2025. This is my playground.",
+    "heroDescription": "Born in 2004 in Guannan, Jiangsu. I'll soon graduate from Shandong University (Weihai) with a degree in Information and Computing Science. I'm researching infrastructure for full-duplex voice systems. Started coding in 2025. This is my playground.",
     "readBlog": "Blog",
     "viewPortfolio": "Stuff I Built",
     "blogTitle": "Blog",
@@ -29,9 +29,7 @@
     "viewProjects": "See Projects",
     "resumeTitle": "Resume",
     "resumeDescription": "Education, skills, and experience.",
-    "viewResume": "View Resume",
-    "aboutTitle": "About This Site",
-    "aboutDescription1": "I built this site in 2025 through AI-assisted development — Go backend, React frontend, done in about 4 days, burning through 100M+ tokens. I hadn't studied Go or TypeScript before, but through collaborating with AI, I learned how to break down requirements, design architecture, and ensure quality."
+    "viewResume": "View Resume"
   },
   "footer": {
     "brand": "JUNzi",

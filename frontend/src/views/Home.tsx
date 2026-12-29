@@ -77,14 +77,6 @@ export function Home() {
           </CardContent>
         </Card>
       </section>
-
-      {/* About Section */}
-      <section className="max-w-3xl mx-auto text-center">
-        <h2 className="text-3xl font-bold mb-6">{t('home.aboutTitle')}</h2>
-        <p className="text-muted-foreground mb-4">
-          {t('home.aboutDescription1')}
-        </p>
-      </section>
     </div>
   );
 }

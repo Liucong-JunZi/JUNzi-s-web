@@ -18,7 +18,7 @@
   },
   "home": {
     "welcome": "你好，我是刘聪",
-    "heroDescription": "2004 年生，江苏灌南人。目前在山东大学威海读信息与计算科学，正在跨考计算机。从 2025 年开始写代码，这是我的实验场。",
+    "heroDescription": "2004 年生，江苏灌南人。即将从山东大学（威海）信息与计算科学专业毕业。目前正在研究全双工语音基础设施。从 2025 年开始写代码，这是我的实验场。",
     "readBlog": "看看博客",
     "viewPortfolio": "我折腾过的东西",
     "blogTitle": "博客",
@@ -29,9 +29,7 @@
     "viewProjects": "看看项目",
     "resumeTitle": "简历",
     "resumeDescription": "教育背景、技能、和经历。",
-    "viewResume": "查看简历",
-    "aboutTitle": "关于本站",
-    "aboutDescription1": "这个网站是我在 2025 年通过 AI 辅助开发完成的——后端 Go、前端 React，四天搭完，烧了一个多亿的 token。我没有系统学过 Go 和 TypeScript，但在和 AI 协作的过程中，我学会了如何拆解需求、设计架构、把控质量。"
+    "viewResume": "查看简历"
   },
   "footer": {
     "brand": "JUNzi",
