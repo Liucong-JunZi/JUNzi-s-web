@@ -207,7 +207,22 @@ in the visitor's browser, which caused hydration mismatches.
 
 The SSR template is snapshotted from the same client build
 (`dist-ssr/template.html`), so the hashed asset names it references always exist
-in the deployed frontend image.
+in the deployed frontend image. Deploy all of `dist-ssr/`, including `assets/`.
+The server imports Markdown from that directory before rendering. The browser
+loads its own Markdown chunk only when a page uses it.
+
+### Homepage delivery
+
+Keep `proxy_http_version 1.1;` in the HTTPS `location /` block of the host's
+`/etc/nginx/conf.d/junzi.conf` that proxies to `127.0.0.1:3000`. The frontend
+Nginx skips gzip on HTTP/1.0 requests. Verify through the public hostname with
+`curl -sS -D - -o /dev/null -H 'Accept-Encoding: gzip' "$ASSET_URL"` using the
+current entry JS and CSS URLs from the homepage. Expect `Content-Encoding: gzip`
+and `Vary: Accept-Encoding`. WOFF2 is already compressed.
+
+After major changes to Chinese home copy, run `uv run scripts/subset-fonts.py`
+from `frontend/` and commit the updated `src/fonts/` files. Existing fallback
+slices cover the other characters. Check both languages with a cold cache.
 
 ### Local SSR regression checks
 
