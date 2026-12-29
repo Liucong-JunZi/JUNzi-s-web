@@ -4,8 +4,14 @@ import '../i18n';
 import { useEffect, useRef } from 'react';
 import { MotionLink as Link } from '../components/MotionLink';
 import { Button } from '../components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card';
-import { FileText, Briefcase, User } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Briefcase, FileText, User } from 'lucide-react';
+import portrait from '../assets/portrait.webp';
+
+const sections = [
+  { path: '/blog', icon: FileText, title: 'home.blogTitle', description: 'home.blogDescription', action: 'home.readArticles' },
+  { path: '/portfolio', icon: Briefcase, title: 'home.portfolioTitle', description: 'home.portfolioDescription', action: 'home.viewProjects' },
+  { path: '/resume', icon: User, title: 'home.resumeTitle', description: 'home.resumeDescription', action: 'home.viewResume' },
+] as const;
 
 export function Home() {
   const { t } = useTranslation();
@@ -39,10 +45,9 @@ export function Home() {
   return (
     <div ref={home} className="container mx-auto px-4 pb-12" data-display-headings>
       <section className="home-hero">
-        <picture className="home-portrait">
-          <source media="(prefers-reduced-motion: reduce)" srcSet="/hero-generated.svg#still" />
-          <img src="/hero-generated.svg" width="800" height="680" alt="" />
-        </picture>
+        <div className="home-portrait">
+          <img src={portrait} width="761" height="782" alt="" fetchPriority="high" />
+        </div>
         <h1 className="home-hero-title">
           {t('home.welcome')}
           <svg aria-hidden="true" className="signature" viewBox="0 0 320 30" fill="none">
@@ -55,7 +60,7 @@ export function Home() {
         </p>
         <div className="home-actions flex flex-wrap gap-3">
           <Button asChild size="lg" data-testid="home-blog-cta">
-            <Link to="/blog">{t('home.readBlog')}</Link>
+            <Link to="/blog">{t('home.readBlog')} <ArrowRight size={16} aria-hidden="true" /></Link>
           </Button>
           <Button asChild variant="outline" size="lg" data-testid="home-portfolio-cta">
             <Link to="/portfolio">{t('home.viewPortfolio')}</Link>
@@ -63,52 +68,17 @@ export function Home() {
         </div>
       </section>
 
-      {/* Features Section */}
-      <section className="home-cards grid grid-cols-1 md:grid-cols-3 gap-6 mb-16">
-        <Card className="hover:shadow-lg transition-shadow">
-          <CardHeader>
-            <FileText className="h-12 w-12 mb-4 text-primary" />
-            <CardTitle>{t('home.blogTitle')}</CardTitle>
-            <CardDescription>
-              {t('home.blogDescription')}
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Button asChild variant="ghost" className="w-full">
-              <Link to="/blog">{t('home.readArticles')}</Link>
-            </Button>
-          </CardContent>
-        </Card>
-
-        <Card className="hover:shadow-lg transition-shadow">
-          <CardHeader>
-            <Briefcase className="h-12 w-12 mb-4 text-primary" />
-            <CardTitle>{t('home.portfolioTitle')}</CardTitle>
-            <CardDescription>
-              {t('home.portfolioDescription')}
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Button asChild variant="ghost" className="w-full">
-              <Link to="/portfolio">{t('home.viewProjects')}</Link>
-            </Button>
-          </CardContent>
-        </Card>
-
-        <Card className="hover:shadow-lg transition-shadow">
-          <CardHeader>
-            <User className="h-12 w-12 mb-4 text-primary" />
-            <CardTitle>{t('home.resumeTitle')}</CardTitle>
-            <CardDescription>
-              {t('home.resumeDescription')}
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Button asChild variant="ghost" className="w-full" data-testid="home-resume-cta">
-              <Link to="/resume">{t('home.viewResume')}</Link>
-            </Button>
-          </CardContent>
-        </Card>
+      <section className="home-cards grid md:grid-cols-3 mb-12">
+        {sections.map(({ path, icon: Icon, title, description, action }, index) => (
+          <div key={path}>
+            <Link to={path} className="home-entry" data-testid={path === '/resume' ? 'home-resume-cta' : undefined}>
+              <span className="home-entry-label" aria-hidden="true"><Icon size={20} /> 0{index + 1}</span>
+              <h2>{t(title)}</h2>
+              <p>{t(description)}</p>
+              <span className="home-entry-action">{t(action)} <ArrowUpRight size={16} aria-hidden="true" /></span>
+            </Link>
+          </div>
+        ))}
       </section>
     </div>
   );

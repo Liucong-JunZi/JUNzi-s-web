@@ -7,7 +7,10 @@
     "friends": "友情链接",
     "login": "登录",
     "dashboard": "控制台",
-    "logout": "退出登录"
+    "logout": "退出登录",
+    "toggleTheme": "切换明暗主题",
+    "toggleLanguage": "切换到英文",
+    "menu": "导航菜单"
   },
   "friends": {
     "title": "友情链接",

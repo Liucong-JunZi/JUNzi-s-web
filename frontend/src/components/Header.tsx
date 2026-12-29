@@ -83,7 +83,7 @@ export function Header() {
         </nav>
 
         <div className="hidden md:flex items-center space-x-4">
-          <Button variant="ghost" size="icon" onClick={toggleTheme} data-testid="theme-toggle-btn">
+          <Button variant="ghost" size="icon" aria-label={t('nav.toggleTheme')} onClick={toggleTheme} data-testid="theme-toggle-btn">
             {theme === 'light' ? (
               <Sun className="h-5 w-5" />
             ) : theme === 'dark' ? (
@@ -93,7 +93,7 @@ export function Header() {
             )}
           </Button>
 
-          <Button variant="ghost" size="icon" onClick={toggleLanguage} data-testid="language-toggle-btn">
+          <Button variant="ghost" size="icon" aria-label={t('nav.toggleLanguage')} onClick={toggleLanguage} data-testid="language-toggle-btn">
             <Languages className="h-5 w-5" />
           </Button>
 
@@ -140,7 +140,9 @@ export function Header() {
         <Button
           variant="ghost"
           size="icon"
-          className="md:hidden"
+          className="md:hidden h-11 w-11"
+          aria-label={t('nav.menu')}
+          aria-expanded={isMenuOpen}
           onClick={() => setIsMenuOpen(!isMenuOpen)}
           data-testid="mobile-menu-btn"
         >
@@ -156,7 +158,8 @@ export function Header() {
               <Link
                 key={link.to}
                 to={link.to}
-                className={`block text-sm font-medium transition-colors hover:text-primary ${
+                aria-current={isActive(link.to) ? 'page' : undefined}
+                className={`block text-base font-medium transition-colors hover:text-primary ${
                   isActive(link.to) ? 'text-primary' : 'text-muted-foreground'
                 }`}
                 onClick={() => setIsMenuOpen(false)}
@@ -165,7 +168,7 @@ export function Header() {
               </Link>
             ))}
             <div className="flex items-center space-x-4 pt-4 border-t">
-              <Button variant="ghost" size="icon" onClick={toggleTheme} data-testid="theme-toggle-btn-mobile">
+              <Button variant="ghost" size="icon" className="h-11 w-11" aria-label={t('nav.toggleTheme')} onClick={toggleTheme} data-testid="theme-toggle-btn-mobile">
                 {theme === 'light' ? (
                   <Sun className="h-5 w-5" />
                 ) : theme === 'dark' ? (
@@ -174,7 +177,7 @@ export function Header() {
                   <Sun className="h-5 w-5" />
                 )}
               </Button>
-              <Button variant="ghost" size="icon" onClick={toggleLanguage} data-testid="language-toggle-btn-mobile">
+              <Button variant="ghost" size="icon" className="h-11 w-11" aria-label={t('nav.toggleLanguage')} onClick={toggleLanguage} data-testid="language-toggle-btn-mobile">
                 <Languages className="h-5 w-5" />
               </Button>
               {isAuthenticated ? (

@@ -40,9 +40,9 @@ const ssr=`http://127.0.0.1:${port}`;
 const childLogs=[];child.stderr.on('data',d=>childLogs.push(d.toString()));
 const proxy=createServer(async(req,res)=>{
   try {
-    if(req.url.startsWith('/assets/')||req.url.startsWith('/fonts/')||req.url==='/favicon.jpg'||req.url==='/hero-generated.svg'||req.url==='/hero-generated.webp'){
+    if(req.url.startsWith('/assets/')||req.url.startsWith('/fonts/')||req.url==='/favicon.jpg'){
       const path=new URL(req.url,'http://localhost').pathname;
-      const data=await readFile(path.startsWith('/hero-generated.') ? `${root}/frontend/public${path}` : `${root}/frontend/dist${path}`);
+      const data=await readFile(`${root}/frontend/dist${path}`);
       const ext=path.split('.').pop();res.setHeader('content-type',({js:'application/javascript',css:'text/css',woff2:'font/woff2',svg:'image/svg+xml',webp:'image/webp',jpg:'image/jpeg'})[ext]||'application/octet-stream');res.end(data);return;
     }
     const upstream=await fetch((req.url.startsWith('/api/')?apiBase:ssr)+req.url,{headers:{cookie:req.headers.cookie||''}});
@@ -71,7 +71,7 @@ try{
   const portrait = await staticHome.locator('.home-portrait img').evaluate(img => ({
     url: img.currentSrc, width: img.naturalWidth, alt: img.getAttribute('alt'),
   }));
-  assert.ok(portrait.width > 0 && portrait.url.endsWith('/hero-generated.svg'));
+  assert.ok(portrait.width > 0 && portrait.url.startsWith(base + '/assets/portrait-') && portrait.url.endsWith('.webp'));
   assert.equal(portrait.alt, '');
   await staticHome.close();
   const fresh=await context.newPage();
