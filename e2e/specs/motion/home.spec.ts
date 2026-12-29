@@ -19,6 +19,23 @@ test('scroll stays native and a second link supersedes a pending reveal', async 
   expect(await page.evaluate(() => window.scrollY)).toBe(0);
 });
 
+test('portrait moves only when motion is enabled', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/');
+  const portrait = page.locator('.home-portrait img');
+  await portrait.evaluate((img: HTMLImageElement) => img.decode());
+  const firstFrame = await portrait.screenshot();
+  await expect.poll(async () => firstFrame.equals(await portrait.screenshot())).toBe(false);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  // Chrome can strip the SVG fragment from currentSrc. Verify the actual rendered frames.
+  await portrait.evaluate((img: HTMLImageElement) => img.decode());
+  const still = await portrait.screenshot();
+  await page.waitForTimeout(700);
+  expect(still.equals(await portrait.screenshot())).toBe(true);
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await expect.poll(async () => still.equals(await portrait.screenshot())).toBe(false);
+});
+
 test('keyboard navigation works without WebGL and respects reduced motion', async ({ page }) => {
   await page.addInitScript(() => {
     const original = HTMLCanvasElement.prototype.getContext;

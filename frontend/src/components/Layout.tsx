@@ -13,7 +13,7 @@ export function Layout() {
 
   return (
     <div className="relative isolate flex min-h-screen flex-col">
-      <PetersenBackground />
+      {pathname !== '/' && <PetersenBackground />}
       <Header />
       <main className="relative z-10 flex-1">
         <Outlet />

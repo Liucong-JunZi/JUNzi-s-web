@@ -191,21 +191,51 @@
 }
 
 .home-hero {
-  min-height: 66svh;
+  position: relative;
+  isolation: isolate;
   display: grid;
-  justify-items: center;
+  justify-items: start;
   align-content: center;
-  padding: 3rem 0 4rem;
+  min-height: clamp(30rem, 46vw, 45rem);
+  padding: 3rem 50% 3rem 4%;
+  margin-bottom: 2.5rem;
+  border-bottom: 1px solid hsl(var(--border));
 }
+
+.home-portrait {
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  user-select: none;
+  right: 0;
+  bottom: 0;
+  width: 50%;
+}
+.home-portrait img { width: 100%; height: auto; }
 
 .home-hero-title {
   position: relative;
-  font-size: min(11vw, clamp(2.5rem, 6vw, 5.5rem));
+  font-size: min(11vw, clamp(2.5rem, 5.45vw, 5.3rem));
   margin-bottom: 2rem;
 }
 
 :lang(zh).home-hero-title { font-size: clamp(2rem, 5vw, 4rem); }
 .home-intro { color: hsl(var(--foreground) / 0.78); text-wrap: pretty; }
+@media (max-width: 767px) {
+  .home-hero {
+    padding: 2rem 0 0;
+    margin-bottom: 1.5rem;
+    text-align: center;
+    justify-items: center;
+  }
+  .home-portrait {
+    position: static;
+    order: 1;
+    width: min(85%, 20rem);
+    margin-top: 1.25rem;
+  }
+  .home-actions { justify-content: center; }
+}
 .signature {
   position: absolute;
   bottom: -0.14em;

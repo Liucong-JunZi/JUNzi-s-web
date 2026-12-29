@@ -43,7 +43,7 @@ const proxy=createServer(async(req,res)=>{
     if(req.url.startsWith('/assets/')||req.url.startsWith('/fonts/')||req.url==='/favicon.jpg'){
       const path=new URL(req.url,'http://localhost').pathname;
       const data=await readFile(`${root}/frontend/dist${path}`);
-      const ext=path.split('.').pop();res.setHeader('content-type',({js:'application/javascript',css:'text/css',woff2:'font/woff2',jpg:'image/jpeg'})[ext]||'application/octet-stream');res.end(data);return;
+      const ext=path.split('.').pop();res.setHeader('content-type',({js:'application/javascript',css:'text/css',woff2:'font/woff2',svg:'image/svg+xml',jpg:'image/jpeg'})[ext]||'application/octet-stream');res.end(data);return;
     }
     const upstream=await fetch((req.url.startsWith('/api/')?apiBase:ssr)+req.url,{headers:{cookie:req.headers.cookie||''}});
     res.writeHead(upstream.status, Object.fromEntries(upstream.headers));res.end(Buffer.from(await upstream.arrayBuffer()));
@@ -66,10 +66,19 @@ try{
   browser=await chromium.launch(process.env.CHROMIUM_EXECUTABLE ? { executablePath: process.env.CHROMIUM_EXECUTABLE } : {});
   const context=await browser.newContext({viewport:{width:1280,height:900}});
   await context.route('**/*',route=>route.request().url().startsWith(base)?route.continue():route.fulfill({status:204}));
+  const staticHome = await browser.newPage({ javaScriptEnabled: false });
+  await staticHome.goto(base + '/');
+  const portrait = await staticHome.locator('.home-portrait img').evaluate(img => ({
+    url: img.currentSrc, width: img.naturalWidth, alt: img.getAttribute('alt'),
+  }));
+  assert.ok(portrait.width > 0 && portrait.url.startsWith(base + '/assets/'));
+  assert.equal(portrait.alt, '');
+  await staticHome.close();
   const fresh=await context.newPage();
   await fresh.goto(base+'/');await fresh.waitForTimeout(200);
   assert.equal(await fresh.locator('html').getAttribute('lang'), 'en');
   assert.ok((await fresh.locator('html').getAttribute('class')).includes('dark'));
+  assert.equal(await fresh.locator('.home-portrait img').evaluate(img => img.currentSrc), portrait.url);
   await fresh.close();
   await context.clearCookies();
   const page=await context.newPage();const pageErrors=[];page.on('pageerror',e=>pageErrors.push(e.message));
