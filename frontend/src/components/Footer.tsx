@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import '../i18n';
 import { Mail } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { MotionLink as Link } from './MotionLink';
 import { categoriesAPI } from '../api';
 
 // Custom social icons as SVG components
@@ -59,7 +59,7 @@ export function Footer() {
   }, []);
 
   return (
-    <footer className="border-t bg-background">
+    <footer className="relative border-t bg-background">
       <div className="container mx-auto px-4 py-12">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
           {/* Brand */}

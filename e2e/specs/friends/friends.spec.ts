@@ -9,6 +9,7 @@ test.beforeEach(async ({ page }) => {
   await page.route(/\/api\/(?!index\.ts)/, (route) => route.fulfill({
     status: 401, contentType: 'application/json', body: '{}',
   }));
+  await page.route('**/api/categories', route => route.fulfill({ json: { categories: [] } }));
 });
 
 test('navigation, configured sites, language and mobile layout', async ({ page }) => {

@@ -17,7 +17,8 @@ const tree = (
   <StrictMode>
     <ThemeProvider>
       <Preferences />
-      <BrowserRouter>
+      {/* Allow MotionLink to commit the destination before Chrome takes its snapshot. */}
+      <BrowserRouter useTransitions={false}>
         <AppRoutes />
       </BrowserRouter>
     </ThemeProvider>

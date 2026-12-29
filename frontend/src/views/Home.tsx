@@ -1,7 +1,8 @@
 import { useTranslation } from 'react-i18next';
 import { usePageMeta } from '../hooks/usePageMeta';
 import '../i18n';
-import { Link } from 'react-router-dom';
+import { useEffect, useRef } from 'react';
+import { MotionLink as Link } from '../components/MotionLink';
 import { Button } from '../components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card';
 import { FileText, Briefcase, User } from 'lucide-react';
@@ -10,17 +11,45 @@ export function Home() {
   const { t } = useTranslation();
   usePageMeta({ title: 'JUNzi · Liu Cong', canonical: 'https://junziliucong.online/' });
 
+  const home = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const page = home.current;
+    if (!page) return;
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    let dispose: (() => void) | undefined;
+    let closed = false;
+    const sync = async () => {
+      dispose?.();
+      dispose = undefined;
+      if (import.meta.env.SSR || reduced.matches) return;
+      const motion = await import('../lib/homeMotion').catch(() => null);
+      if (!motion) return;
+      const { animateHome } = motion;
+      if (!closed && !reduced.matches && !dispose) dispose = animateHome(page);
+    };
+    void sync();
+    reduced.addEventListener('change', sync);
+    return () => {
+      closed = true;
+      reduced.removeEventListener('change', sync);
+      dispose?.();
+    };
+  }, []);
+
   return (
-    <div className="container mx-auto px-4 py-12" data-display-headings>
-      {/* Hero Section */}
-      <section className="text-center mb-16">
-        <h1 className="home-hero-title text-4xl md:text-6xl font-bold mb-6">
+    <div ref={home} className="container mx-auto px-4 pb-12" data-display-headings>
+      <section className="home-hero text-center">
+        <h1 className="home-hero-title">
           {t('home.welcome')}
+          <svg aria-hidden="true" className="signature" viewBox="0 0 320 30" fill="none">
+            <path pathLength="1" d="M5 21C87 9 241 -2 288 8C324 16 179 13 201 22Q220 29 306 14" />
+            <path className="signature-star" d="M307 3L309 12L318 14L309 16L307 25L305 16L296 14L305 12Z" />
+          </svg>
         </h1>
-        <p className="text-xl text-muted-foreground mb-8 max-w-2xl mx-auto">
+        <p className="home-intro text-lg md:text-xl mb-8 max-w-2xl mx-auto">
           {t('home.heroDescription')}
         </p>
-        <div className="flex justify-center gap-4">
+        <div className="home-actions flex flex-wrap justify-center gap-3">
           <Button asChild size="lg" data-testid="home-blog-cta">
             <Link to="/blog">{t('home.readBlog')}</Link>
           </Button>
@@ -31,7 +60,7 @@ export function Home() {
       </section>
 
       {/* Features Section */}
-      <section className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-16">
+      <section className="home-cards grid grid-cols-1 md:grid-cols-3 gap-6 mb-16">
         <Card className="hover:shadow-lg transition-shadow">
           <CardHeader>
             <FileText className="h-12 w-12 mb-4 text-primary" />

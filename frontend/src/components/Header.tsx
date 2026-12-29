@@ -1,4 +1,5 @@
-import { Link, useLocation } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
+import { MotionLink as Link } from './MotionLink';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import i18n, { changeLanguage as persistLanguage } from '../i18n';
@@ -71,7 +72,8 @@ export function Header() {
             <Link
               key={link.to}
               to={link.to}
-              className={`text-sm font-medium transition-colors hover:text-primary ${
+              aria-current={isActive(link.to) ? 'page' : undefined}
+              className={`nav-entry text-sm font-medium transition-colors hover:text-primary ${
                 isActive(link.to) ? 'text-primary' : 'text-muted-foreground'
               }`}
             >

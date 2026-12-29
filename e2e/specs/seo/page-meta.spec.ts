@@ -6,6 +6,7 @@ test.beforeEach(async ({ page }) => {
   });
   await page.route(/\/api\/(?!index\.ts)/, (route) => {
     const path = new URL(route.request().url()).pathname;
+    if (path === '/api/categories') return route.fulfill({ json: { categories: [] } });
     if (path === '/api/posts/meta-check') {
       return route.fulfill({ json: { post: {
         id: 42, title: 'Server Meta Check', slug: 'meta-check', content: 'Body',
