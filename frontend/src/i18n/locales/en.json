@@ -50,6 +50,7 @@
     "title": "Blog",
     "description": "Learning notes, tinkering logs, and occasional thoughts.",
     "rssSubscribe": "Subscribe via RSS",
+    "byline": "By {{name}}",
     "searchPlaceholder": "Search...",
     "searchBtn": "Search",
     "clearFilter": "Clear filter: {{tag}}",

@@ -7,6 +7,7 @@ import { postsAPI, commentsAPI } from '../api';
 import type { Post, Comment as CommentType } from '../types';
 import { ssrValue } from '../ssr/data';
 import { CoverImage } from '../components/CoverImage';
+import { PostAuthor } from '../components/PostAuthor';
 import { Badge } from '../components/ui/badge';
 import { Button } from '../components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
@@ -183,7 +184,8 @@ export function BlogPost() {
       <article className="max-w-4xl mx-auto mb-12">
         <header className="mb-8">
           <h1 className="display-title text-4xl mb-4" data-testid="post-title">{post.title}</h1>
-          <div className="flex flex-wrap items-center gap-4 text-muted-foreground mb-4">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-muted-foreground mb-4">
+            <PostAuthor username={post.author?.username} />
             <div className="flex items-center gap-1">
               <Calendar className="h-4 w-4" />
               <span>{formatDate(post.created_at)}</span>
@@ -193,7 +195,7 @@ export function BlogPost() {
               <span>{t('blogPost.minRead', { count: Math.ceil(post.content.length / 200) })}</span>
             </div>
             <div className="flex items-center gap-1">
-              <span>{post.view_count} views</span>
+              <span>{post.view_count} {t('common.views')}</span>
             </div>
           </div>
           <div className="flex flex-wrap gap-2">

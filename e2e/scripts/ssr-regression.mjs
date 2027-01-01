@@ -11,7 +11,7 @@ const root = fileURLToPath(new URL('../../', import.meta.url)).replace(/\/$/, ''
 const results = {};
 const calls = [];
 const posts = [
-  {id: 1, slug: 'alpha', title: 'Alpha fixture', summary: 'Alpha summary', content: 'Alpha body $x^2$', tags: [{id:1, name:'test', slug:'test'}], created_at:'2026-10-31T18:00:00Z', like_count:0, view_count:1},
+  {id: 1, slug: 'alpha', title: 'Alpha fixture', summary: 'Alpha summary', content: 'Alpha body $x^2$', author: {username: 'Alice'}, tags: [{id:1, name:'test', slug:'test'}], created_at:'2026-10-31T18:00:00Z', like_count:0, view_count:1},
   {id: 2, slug: 'beta', title: 'Beta fixture', summary: 'Beta summary', content: 'Beta body', tags: [], created_at:'2026-10-31T18:00:00Z', like_count:0, view_count:1},
   {id: 3, slug: 'dollar', title: 'Dollar fixture', summary: 'Dollar summary', content: 'Literal dollar ampersand: $&', tags: [], created_at:'2026-10-31T18:00:00Z', like_count:0, view_count:1}
 ];
@@ -73,7 +73,10 @@ try{
   }));
   assert.ok(portrait.width > 0 && portrait.url.startsWith(base + '/assets/portrait-') && portrait.url.endsWith('.webp'));
   assert.equal(portrait.alt, '');
+  await staticHome.goto(base + '/blog');
+  assert.deepEqual(await staticHome.getByTestId('post-author').allTextContents(), ['By Alice']);
   await staticHome.goto(base + '/blog/alpha');
+  assert.equal(await staticHome.getByTestId('post-author').textContent(), 'By Alice');
   assert.ok(await staticHome.locator('article .katex-html').isVisible(), 'SSR math must render without scripts');
   await staticHome.close();
   const fresh=await context.newPage();
@@ -126,6 +129,7 @@ try{
   assert.equal(results.legacyLanguage.stored, 'zh');
   assert.equal(results.toggledLanguage.lang, 'en');
   assert.equal(results.afterHydrationWhileApiPending.titleVisible, 1);
+  assert.match(results.afterHydrationWhileApiPending.mainText, /作者 Alice/);
   assert.equal(results.staleDetail.title, null);
   assert.deepEqual(pageErrors, []);
   console.log('SSR_REGRESSION_PASS');

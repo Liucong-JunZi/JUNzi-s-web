@@ -9,6 +9,7 @@ import { postsAPI } from '../api';
 import type { Post } from '../types';
 import { ssrValue } from '../ssr/data';
 import { CoverImage } from '../components/CoverImage';
+import { PostAuthor } from '../components/PostAuthor';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card';
 import { Badge } from '../components/ui/badge';
 import { Input } from '../components/ui/input';
@@ -147,12 +148,13 @@ export function Blog() {
                       </Badge>
                     ))}
                   </div>
-                  <div className="flex items-center justify-between text-sm text-muted-foreground">
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground">
+                    <PostAuthor username={post.author?.username} />
                     <div className="flex items-center gap-1">
                       <Calendar className="h-4 w-4" />
                       <span>{formatDate(post.created_at)}</span>
                     </div>
-                    <div className="flex items-center gap-4">
+                    <div className="ml-auto flex items-center gap-4">
                       <span>{post.view_count} {t('common.views')}</span>
                       <span>{post.like_count} {t('common.likes')}</span>
                     </div>
